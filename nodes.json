@@ -1,0 +1,99 @@
+{
+  "_meta": {
+    "target": "FWAToken (FWA / \"Fake World Assets\")",
+    "target_address": "0xa0df17b5ac76ababa36e1450e2cbcd18a620c845",
+    "chain": "Ethereum mainnet (chainid 1)",
+    "snapshot_block": 25761097,
+    "snapshot_date": "2026-08-15",
+    "purpose": "Audit-scope attack-surface map: full downstream + upstream graph, resolved through proxies, with live on-chain state. NOT an exploitability assessment.",
+    "data_source": "Etherscan V2 API (source + eth_call/extsload/getStorageAt/logs)"
+  },
+  "central_authority": {
+    "owner_eoa": "0x019817ad02a31b990433542097be29d97613e8cb",
+    "type": "pure EOA (no code, not EIP-7702-delegated, not a multisig)",
+    "owns": ["FWAToken", "FWATokenHook", "FWARewards", "FWA (core)", "FWAVRFService", "Splitter(payout, as owner())"],
+    "eoa_eth_balance": 1082.58,
+    "eoa_nonce": 775,
+    "note": "single key = entire protocol's admin authority AND its single point of failure"
+  },
+  "target": {
+    "address": "0xa0df17b5ac76ababa36e1450e2cbcd18a620c845",
+    "name": "FWAToken", "onchain_name": "Fake World Assets", "symbol": "FWA",
+    "verified": true, "proxy": false, "compiler": "v0.8.30", "decimals": 18,
+    "total_supply": "992826373.23 FWA (fixed, buybacks burn)",
+    "owner": "0x019817ad02a31b990433542097be29d97613e8cb",
+    "self_fwa_dust": 14431.63, "eth_balance": 0,
+    "route_split_bps": {"depositor": 3000, "purchaser": 4000, "burn": 3000},
+    "buybackSqrtPriceLimitX96": "4295128740 (== MIN_SQRT_PRICE+1, floor at absolute minimum)",
+    "transfer_lock": "reverts unless mint/burn OR from/to isDistributor OR from/to owner OR from/to PoolManager within hook-bumped transient allowance"
+  },
+  "downstream_canonical_infra_verified_knowngood": {
+    "PoolManager_v4": "0x000000000004444c5dc75cb358380d2e3de08a90",
+    "PositionManager_v4": "0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e",
+    "Permit2": "0x000000000022d473030f116ddee9f6b43ac78ba3",
+    "VRFCoordinatorV2_5_chainlink": "0xd7f86b4b8cae7d942340ff628f82735b7a20893a"
+  },
+  "downstream_bespoke_backbone": {
+    "FWATokenHook": {"address": "0x2c67eba8a50af0db5fba55f725247a75cbda6444", "verified": true, "owner": "MAIN_EOA", "feeAddress": "0x7400824eec17f86cc74385862810710f9c46ec04", "externalBuysEnabled": true, "genuine_v4_hook_flags": "0x2444 match declared perms", "power": "1% both-direction fee; gate external buys; register protocol buyers; bump token transient transfer allowance during pool ops"},
+    "FWARewards_router": {"address": "0x6a1a1c0cfb3d3c538e13d36d608a5bcaa992fc78", "verified": true, "owner": "MAIN_EOA", "role": "token.pool router + distributor", "fwa_held": 10996970.0, "escape_hatch": "owner rescueTokens(to) sweeps ALL held FWA; gated by core.canRescueRewards()==(withdrawOnly && unsettledAcquisitionCount==0); currently FALSE"},
+    "FWA_core": {"address": "0xb276f62db0ce8ca2ca5bc522695be604521eac1c", "onchain_name": "FWA", "verified": true, "owner": "MAIN_EOA", "eth_held": 1422.92, "role": "NFT listing/acquisition/VRF game engine; holds user backing ETH + escrow", "owner_direct_eth_drain": false, "owner_functions": "setUint/setBool/setAddr/setRewards only", "payoutAddress": "0x1c175b9f0e8c73ed3e677e1cbb1b5a2dd4373bfe", "vrfService": "0xa084c33fb7a467307452898b8d58165ebd2e5d9f", "rewards": "0x6a1a1c0cfb3d3c538e13d36d608a5bcaa992fc78", "unsettledAcquisitionCount": 2},
+    "FWAVRFService": {"address": "0xa084c33fb7a467307452898b8d58165ebd2e5d9f", "verified": true, "owner": "MAIN_EOA", "eth_held": 2.57, "role": "VRF fee pricing + native subscription funding + operator reimbursement; owner sets operators & withdraws surplus"},
+    "OwnerSplitter_hookFeeSink": {"address": "0x7400824eec17f86cc74385862810710f9c46ec04", "verified": true, "owner": "NONE (ownerless)", "eth_held": 14.365, "payout": "permissionless payoutFees() -> 80/10/10 hardcoded EOAs 0x3b78975E..dC71 / 0x8e5963F8..17a3 / 0xFc3C962F..1774"},
+    "Splitter_coreFeeSink": {"address": "0x1c175b9f0e8c73ed3e677e1cbb1b5a2dd4373bfe", "verified": true, "owner": "MAIN_EOA", "eth_held": 162.15, "ownerShareBps": 9000, "secondary_owner": "0x8e5963f8219789e90d8712609b216c31263317a3", "snapshot_nft": "0xb33d806a94b6770c9d309e0842a75f8e6edcd5a6 (FundingWorks, verified)", "owner_levers": "setOwnerShareBps up to 100%; sweep() full balance to owner after 365d deadline (voids unclaimed)"}
+  },
+  "pool": {
+    "poolId": "0x230ecd3c25b44af30db59c15f70df7794eb13f67a200f230b7400daa96fe804d",
+    "currency0": "ETH", "currency1": "FWA", "fee": 0, "tickSpacing": 60, "hook": "0x2c67...6444",
+    "sqrtPriceX96": "24067382009490056161742053699686", "tick": 114331, "liquidity": "79186109491995206244043",
+    "price_fwa_per_eth": 92278.08, "poolManager_fwa_balance": 24920742.98,
+    "genuine": true,
+    "note": "correct hook+currencies, real liquidity; transfer lock means FWA AMM liquidity can only exist where a distributor or PoolManager holds it => no rogue pool possible without owner whitelisting"
+  },
+  "upstream_distributors_26_all_enabled": {
+    "note": "each can move FWA past the transfer lock; none ever revoked",
+    "bespoke_verified_main_owner": {
+      "FWARewards_router": {"addr": "0x6a1a1c0cfb3d3c538e13d36d608a5bcaa992fc78", "fwa": 10996970.0, "owner": "MAIN_EOA"},
+      "FWAClaim": {"addr": "0xd4085d38855f17edf0b1ccbfad7b3846fb305655", "fwa": 3270295.97, "owner": "MAIN_EOA", "flag": "owner rescue(to,amount) drains held FWA; owner setMerkleRoot() = arbitrary reallocation"},
+      "FWATokenWrapper": {"addr": "0x470879abd61fdca91436fe27ed87db2c8650f3e7", "fwa": 10370000.0, "owner": "MAIN_EOA", "flag": "ERC721 bearer-pack over FWA; UNLOCK_BLOCK 25683500 passed; owner setRenderer/setFWA/recoverExcessERC20"},
+      "FWABuyback_8ddd": {"addr": "0x8ddd3e53f13cdf62a9076295393e5eefc7feccdd", "fwa": 0.0, "eth": 0.0, "owner": "MAIN_EOA", "flag": "owner emergencyWithdrawETH/Token; bought FWA -> owner(); no slippage floor; reserve spent"},
+      "FWABuyback_abc9": {"addr": "0xabc98d86ea62919399c4211251890308ce37a6bf", "fwa": 0.0, "eth": 199.0, "owner": "MAIN_EOA", "flag": "same as above; 199 ETH remaining owner-sweepable"},
+      "RebateDistributor": {"addr": "0xeb23ab8693eba3eb2468816ef517bec7cb077493", "fwa": 5216.07, "owner": "MAIN_EOA", "flag": "owner setRoot() = de-facto sweep of held FWA; no rescue fn"}
+    },
+    "bespoke_verified_pools_operators_DIFFERENT_owner": {
+      "PullPool_b2d8": {"addr": "0xb2d80254af189854bf90d2c338d87236d67d2bf3", "fwa": 141505.2, "owner": "0xcb43078c(7702->Calibur)", "config_guard": "0xadae8badd6fe3f50be29b7ca990dcf8f0458f211(ConfigGuard,verified)", "fee_recipient": "0xea194a18(EOA)"},
+      "PullPool_03c4": {"addr": "0x03c45c9c594b19ca5fde54f38c7e6b6a5f2329d7", "fwa": 176966.7, "owner": "0xcb43078c(7702->Calibur)", "config_guard": "0xe9516162982a32cdb4619cf11b749a9e06daa2f5(ConfigGuard,verified)", "linked_delegatecall_libs": ["RefundLib 0x1496d556e8c3be67f7329dc4ab57c392c4fd6e85", "SettlementLib 0x5b786a97efcb6a3a87e2b346beee4fe469b8c9ca", "NftLib 0xa30360eaf3c21caf9f51b63a9f6531ea026769a8", "RewardsLib 0xb7ec36ca1869e5112f87a6cdfb9bacbacc1c5aec"]},
+      "GroupPull": {"addr": "0xd23dcbfd47e849dac946689e264aad3c6bbd4187", "fwa": 32157.47, "owner": "0xcb43078c(7702->Calibur)", "pool": "PullPool_03c4", "flag": "owner setPool() can repoint to arbitrary pool-shaped contract; owner skim(to) ETH"},
+      "FWAPRecycler": {"addr": "0x69402b718e1fbca53407dbea5bf6cbc5b4d4947f", "fwa": 0.0, "owner": "0x3561b02b(EOA)", "treasury": "0x3561b02b(EOA)", "transfer_validator": "0x721c008fdff27bf06e7e123956e2fe03b63342e3(Limit Break CreatorTokenTransferValidator proxy)"},
+      "FWAPHouse": {"addr": "0x00000000000e56073987eaf8694fe54fca2f53de", "fwa": 9575.55, "eth": 16.338, "owner": "0x3561b02b(EOA)", "share_token": "FWAPHouseEth", "receipt_token": "0x00000000003031738a7cf786baadd372f4c45cbb(FWAPHouseNft,verified)", "entry_queue": "0x000000000063e07e1205377c14d50efd02a8b781(FWAPHouseEntryQueue,verified)", "treasury": "0xde51e6ca279abcadd601bd1e4bad2590759ee150(EOA)"},
+      "FWAPHouseEth": {"addr": "0x00000000007209d66e4128f17e82348d9348ac50", "fwa": 29725.08, "house": "FWAPHouse", "initializer": "0x3561b02b(EOA)", "flag": "House is sole unbounded mint/burn authority of shares"}
+    },
+    "recognized_public_infra_permissionless_routers": {
+      "note": "verified, at recognized addresses; whitelisted so FWA can trade through DEX aggregators. Being permissionless, they widen the transfer-lock bypass to anyone routing FWA through them.",
+      "0x_MainnetSettler": "0x0889e9327b98d7d1be3c301a4585ff3330502c9a",
+      "0x_MainnetSettlerMetaTxn": "0x82cc35ea953c87dbe61d6b6feabd91371201d9bb",
+      "0x_MainnetSettlerIntent": "0x59da89baee7c773f991731fca0a8bba58d511c05",
+      "0x_AllowanceHolder": "0x0000000000001ff3684f28c67538d4d072c22734",
+      "Relay_RelayRouterV3": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+      "Relay_RelayApprovalProxyV3": "0xccc88a9d1b4ed6b0eaba998850414b24f1c315be",
+      "Rainbow_RainbowRouter": "0x00000000009726632680fb29d3f7a9734e3010e2"
+    },
+    "UNVERIFIED_blind_spots": {
+      "note": "distributors whose SOURCE is NOT available (bytecode only) - can move FWA freely but audit cannot read their logic",
+      "0x8f10b468b06c6fd214b65f87778827f7d113f996": {"fwa": 0.0, "shape": "OZ AccessControl + DELEGATECALL; Etherscan flags proxy->impl 0x440c1a9786d3c6f09da46b6d42320e0cf2f336a7 (impl ALSO unverified, also AccessControl+delegatecall)"},
+      "0xeb1dcaf99a8f3eb088c5aaa19a94c1b03755366a": {"fwa": 372.28, "shape": "ERC20-spender-shaped router (transfer/transferFrom/approve/balanceOf), CREATE, no owner()"},
+      "0xb8acca87af822fe55eb14974046921db8954f2ef": {"fwa": 58.29, "shape": "Ownable + claim() + router()"},
+      "0xba78bce099cc5b8c52a91e11be58e358ccc19ca0": {"fwa": 0.0, "shape": "Ownable + full ERC20+EIP2612 permit + redeem(uint256) => looks like a wrapper/vault token"},
+      "0xff8b830d9eddd440c33e1dac145e22d835c8eb40": {"fwa": 0.89, "shape": "Ownable, ERC20-spender-shaped"},
+      "0xd5beec09ae476bd742b37024f9189768b2431aa8": {"fwa": 0.0, "shape": "Ownable, ERC20-spender-shaped, CREATE2"}
+    },
+    "eoa_distributor": {
+      "0xda6012c3405f3748f407c591b83eba3e05ae059c": {"fwa": 535.83, "type": "EOA"}
+    }
+  },
+  "standing_approvals": {
+    "token_self_to_permit2": "uint256 max (launch, never revoked)",
+    "permit2_token_to_positionManager": "amount uint160-max, exp uint48-max, nonce 0 (PositionManager can pull FWA from token contract anytime; only ~14.4k dust available)",
+    "user_to_aggregators": "unlimited FWA approvals to 1inch v6, LiFi, KyberSwap MetaAggregationRouterV2, OKX TokenApprove, Uniswap v2/v3/Universal, Rainbow, Relay - trade-side only",
+    "top_unverified_approval_spender": "0xf9280799c85d376e0425f6fb38e4a674e8bedb56 (89 unlimited FWA approvals from users; UNVERIFIED contract)"
+  }
+}
